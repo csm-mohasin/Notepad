@@ -35,6 +35,16 @@ jobs:
       - name: Write google-services.json
         run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > app/google-services.json
 
+      # MobileFaceNet ফেস-রিকগনিশন মডেল ডাউনলোড (assets-এ)
+      - name: Download MobileFaceNet model
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fL --retry 3 -o app/src/main/assets/MobileFaceNet.tflite \
+            https://raw.githubusercontent.com/syaringan357/Android-MobileFaceNet-MTCNN-FaceAntiSpoofing/master/app/src/main/assets/MobileFaceNet.tflite
+          SIZE=$(stat -c%s app/src/main/assets/MobileFaceNet.tflite)
+          echo "model size: $SIZE"
+          [ "$SIZE" -gt 1000000 ] || { echo "Model download failed"; exit 1; }
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
